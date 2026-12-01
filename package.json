@@ -1,30 +1,71 @@
 {
   "name": "untrack",
-  "version": "0.0.0",
-  "description": "Remove tracking parameters like utm_source, fbclid and gclid from URLs (placeholder - in development)",
+  "version": "1.0.0",
+  "description": "Remove tracking parameters from URLs: utm_*, fbclid, gclid and 150+ more, with site rules for YouTube, Amazon, X, LinkedIn, Flipkart and 11 other sites. Keeps everything else exactly as it was. Zero dependencies.",
   "keywords": [
     "url",
     "tracking",
     "utm",
+    "utm-parameters",
     "fbclid",
     "gclid",
-    "privacy",
     "clean-url",
-    "query-string"
+    "strip-tracking",
+    "query-string",
+    "privacy",
+    "link-cleaner",
+    "share",
+    "cli"
   ],
+  "license": "MIT",
+  "author": "CK Giri <ckgdev@gmail.com>",
   "homepage": "https://github.com/ckgiri/untrack#readme",
-  "bugs": {
-    "url": "https://github.com/ckgiri/untrack/issues"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ckgiri/untrack.git"
   },
-  "main": "index.js",
+  "bugs": {
+    "url": "https://github.com/ckgiri/untrack/issues"
+  },
+  "funding": "https://github.com/sponsors/ckgiri",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "untrack": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
-    "index.js",
-    "README.md"
+    "dist",
+    "CHANGELOG.md"
   ],
-  "author": "CK Giri <ckgdev@gmail.com>",
-  "license": "MIT"
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "tsup --silent && vitest run",
+    "typecheck": "tsc -p .",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
 }

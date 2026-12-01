@@ -1,5 +1,146 @@
 # untrack
 
-Remove tracking parameters like utm_source, fbclid and gclid from URLs.
+**Remove tracking parameters from URLs.**
 
-> Placeholder release - under active development.
+`utm_source`, `fbclid`, `gclid` and 150+ more, plus site rules for YouTube, Amazon, X, LinkedIn, Flipkart and 11 other sites. Everything else stays exactly as it was: the other parameters, their order and encoding, and the `#fragment`.
+
+Zero dependencies. Works in Node, Bun, Deno, edge runtimes and browsers.
+
+```bash
+npm install untrack
+```
+
+```js
+import { untrack } from "untrack";
+
+untrack("https://example.com/post?id=7&utm_source=newsletter&fbclid=IwAR3x");
+// "https://example.com/post?id=7"
+
+untrack("https://youtu.be/dQw4w9WgXcQ?si=AbC123xyz&t=42");
+// "https://youtu.be/dQw4w9WgXcQ?t=42"
+
+untrack("https://www.amazon.in/dp/B0ABC12345/ref=sr_1_3?crid=2X&keywords=mouse&qid=17&sr=8-3");
+// "https://www.amazon.in/dp/B0ABC12345?keywords=mouse"
+```
+
+Or from the terminal:
+
+```bash
+npx untrack "https://example.com/?id=7&utm_source=news&fbclid=abc"
+# https://example.com/?id=7
+```
+
+## Common tasks
+
+| I want to… | Use |
+|---|---|
+| Clean one URL | `untrack(url)` |
+| Clean every link in a message, Markdown or HTML | `untrackText(text)` |
+| Know what would be removed | `findTracking(url)`: `["utm_source", "fbclid"]` |
+| Check whether a URL has tracking | `hasTracking(url)` |
+| Keep a parameter I need | `untrack(url, { keep: ["utm_source"] })` |
+| Remove my own parameters too | `untrack(url, { remove: ["ref", "campaign_*"] })` |
+| Remove affiliate tags as well | `untrack(url, { affiliates: true })` |
+| Clean the clipboard (macOS) | `pbpaste \| npx untrack \| pbcopy` |
+
+## Where it's useful
+
+- **Share buttons and "copy link":** give people clean links.
+- **Chat apps and comments:** clean links before saving or displaying a message, with `untrackText`.
+- **Analytics and logs:** group `/pricing?utm_source=a` and `/pricing?utm_source=b` as one page.
+- **Canonical URLs and caching:** one cache key per page, not one per campaign.
+- **Bookmarks, read-later apps and link shorteners:** store the real URL.
+- **Privacy:** click IDs like `fbclid` and `gclid` identify the person who clicked.
+
+## What it removes
+
+**Everywhere:**
+
+| Kind | Parameters |
+|---|---|
+| Campaign tags | `utm_*`, `mtm_*` (Matomo), `pk_campaign`, `pk_kwd`… (Piwik), `hsa_*` (HubSpot ads) |
+| Ad click IDs | `fbclid`, `gclid`, `gclsrc`, `dclid`, `gbraid`, `wbraid`, `gad_source`, `msclkid`, `yclid`, `ttclid`, `twclid`, `li_fat_id`, `epik`, `ScCid`, `irclid`… |
+| Analytics | `_ga`, `_gl`, `srsltid`, `xtor`, `s_cid`, `_openstat`, `_branch_match_id`… |
+| Email tools | `mc_cid`, `mc_eid` (Mailchimp), `_hsenc`, `_hsmi`, `__hstc` (HubSpot), `mkt_tok` (Marketo), `_kx` (Klaviyo), `vero_id`… |
+| Social | `igshid`, `fb_action_ids`, `fb_ref`, `fb_source`… |
+
+**Only on the site where they mean tracking**, because elsewhere the same name can be a real parameter:
+
+| Site | Parameters |
+|---|---|
+| YouTube | `si`, `feature`, `pp` |
+| Spotify | `si` |
+| X / Twitter | `s`, `t`, `ref_src`, `ref_url` |
+| Instagram | `igsh`, `igshid` |
+| Facebook | `mibextid`, `__tn__`, `__cft__*`, `ref`… |
+| LinkedIn | `trk`, `trkInfo`, `trackingId`, `lipi`, `refId`… |
+| TikTok | `_r`, `_t`, `is_from_webapp`, `sender_device`… |
+| Reddit | `share_id`, `rdt`, `ref`, `ref_source` |
+| Medium, Substack | `source`; `r`, `s` |
+| Amazon | the `/ref=…` path segment, `crid`, `qid`, `sr`, `sprefix`, `pd_rd_*`, `pf_rd_*`… |
+| Flipkart | `otracker`, `fm`, `ssid`, `srno`, `ppt`… |
+| eBay, AliExpress | `_trksid`, `_trkparms`, `mkevt`…; `spm`, `scm`, `pvid`… |
+| Google, Bing search | `ved`, `ei`, `sca_esv`, `oq`…; `form`, `cvid`… |
+
+The full lists are exported as `trackingParams`, `trackingPrefixes` and `siteRules`.
+
+**Affiliate tags stay by default.** Amazon's `tag`, eBay's `campid` and AliExpress's `aff_*` pay the person who shared the link. Pass `{ affiliates: true }` (CLI: `--affiliates`) to remove them too.
+
+## API
+
+| Export | Returns |
+|---|---|
+| `untrack(url, options?)` | The URL without tracking. A string for a string, a `URL` for a `URL`. Relative URLs work. |
+| `untrackText(text, options?)` | The text with every `http(s)` URL cleaned. Sentence punctuation after a link is left alone, and `&amp;` in HTML works. |
+| `findTracking(url, options?)` | The removed parameter names, lowercased; `"/ref="` for Amazon's path segment. |
+| `hasTracking(url, options?)` | `true` when `untrack` would change the URL. |
+| `trackingParams`, `trackingPrefixes`, `siteRules` | The rules, frozen. |
+
+Options:
+
+| Option | Default | |
+|---|---|---|
+| `keep` | `[]` | Parameter names to keep anyway |
+| `remove` | `[]` | More names to remove; `"name*"` removes every name starting with `name` |
+| `affiliates` | `false` | Also remove affiliate parameters |
+| `sites` | `true` | Apply the site rules |
+
+Parameter names match case-insensitively, and encoded names (`utm%5Fsource`) are decoded first.
+
+## CLI
+
+```
+untrack <url>...            Print each URL without tracking parameters
+<text> | untrack            Clean every URL in text from standard input
+
+--affiliates                Also remove affiliate parameters
+--keep <names>              Parameters to keep, e.g. utm_source,ref
+--remove <names>            More parameters to remove; "name*" removes a prefix
+--no-sites                  Skip site rules
+--explain                   Also list what was removed (to standard error)
+```
+
+## FAQ
+
+**Why not `new URL()` and `searchParams.delete()`?** That re-encodes the whole query: `a%20b` becomes `a+b`, and `?flag` becomes `?flag=`. Some servers and signed URLs treat those as different. untrack only removes parameters and leaves everything else byte for byte.
+
+**A tracking parameter is missing.** Open an issue or a pull request with an example URL. Site-specific names need the site, so that a real parameter elsewhere isn't removed by mistake.
+
+## Sponsors
+
+**Free and open source, MIT-licensed.** If this project saves you or your team time, sponsoring is the best way to give back. It funds maintenance, security fixes and new features across all my open-source packages, so they stay reliable, independent and free for everyone.
+
+<p>
+  <a href="https://github.com/sponsors/ckgiri"><img src="https://img.shields.io/badge/Sponsor-ckgiri-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor ckgiri on GitHub"></a>
+</p>
+
+| Sponsor as | You get |
+|---|---|
+| **A company** | Your logo here, with a link to your site, and early answers on issues that affect you |
+| **An individual** | Your name here, and my thanks |
+
+Thank you to everyone who supports this work. Your logo or name could be the first one here: [become a sponsor](https://github.com/sponsors/ckgiri).
+
+## License
+
+MIT

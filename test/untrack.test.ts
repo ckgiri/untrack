@@ -116,3 +116,64 @@ describe("cli", () => {
     expect(run(["--keep", "utm_source", "https://example.com/?utm_source=x&utm_medium=y"])).toBe("https://example.com/?utm_source=x\n");
   });
 });
+
+describe("1.1 parameters and sites", () => {
+  const cases: [string, string, string][] = [
+    ["Eloqua", "https://example.com/?elqTrackId=1&elq=2&elqaid=3&id=4", "https://example.com/?id=4"],
+    ["Impact and CJ", "https://example.com/?irclickid=a&irgwc=1&cjevent=b&x=1", "https://example.com/?x=1"],
+    ["Adjust and AppsFlyer", "https://example.com/?adjust_campaign=a&af_adset=b&af_xp=c", "https://example.com/"],
+    ["Yahoo consent redirect", "https://example.com/?guccounter=1&guce_referrer=x&guce_referrer_sig=y", "https://example.com/"],
+    ["Blueshift prefix", "https://example.com/?bsft_eid=1&bsft_uid=2&k=v", "https://example.com/?k=v"],
+    ["Threads", "https://www.threads.net/@user/post/abc?xmt=AQG&igshid=1", "https://www.threads.net/@user/post/abc"],
+    ["Instagram share", "https://www.instagram.com/reel/abc/?igsh=x&ig_rid=y", "https://www.instagram.com/reel/abc/"],
+    ["Spotify share", "https://open.spotify.com/track/1?si=a&pi=b&dlsi=c", "https://open.spotify.com/track/1"],
+    ["TikTok share", "https://www.tiktok.com/@u/video/1?_r=1&_t=x&share_app_id=2&u_code=3&q=cats", "https://www.tiktok.com/@u/video/1?q=cats"],
+    ["Temu", "https://www.temu.com/goods.html?goods_id=1&_x_ads_id=2&_oak_region=3&refer_page_name=4&g_ccy=INR", "https://www.temu.com/goods.html?goods_id=1&g_ccy=INR"],
+    ["Shopee", "https://shopee.ph/product/1/2?sp_atk=a&xptdk=b", "https://shopee.ph/product/1/2"],
+    ["Etsy", "https://www.etsy.com/listing/1?click_key=a&click_sum=b&ref=c&variation0=d", "https://www.etsy.com/listing/1?variation0=d"],
+    ["IMDb", "https://www.imdb.com/title/tt0111161/?ref_=nv_sr&pf_rd_m=x", "https://www.imdb.com/title/tt0111161/"],
+    ["Flipkart", "https://www.flipkart.com/p/itm1?pid=MOB1&_refId=x&iid=y&lid=L1", "https://www.flipkart.com/p/itm1?pid=MOB1&lid=L1"],
+    ["Google Play", "https://play.google.com/store/apps/details?id=com.x&pcampaignid=web_share", "https://play.google.com/store/apps/details?id=com.x"],
+  ];
+  for (const [name, input, output] of cases) it(name, () => expect(untrack(input)).toBe(output));
+
+  it("Flipkart affiliate prefixes only with affiliates", () => {
+    const url = "https://www.flipkart.com/p/itm1?pid=1&affid=me&affExtParam1=x";
+    expect(untrack(url)).toBe(url);
+    expect(untrack(url, { affiliates: true })).toBe("https://www.flipkart.com/p/itm1?pid=1");
+  });
+
+  it("exports the review date", async () => {
+    const { listUpdated } = await import("../src/index.js");
+    expect(listUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe("cleanAddressBar", () => {
+  const fakeWindow = (href: string) => {
+    const calls: unknown[][] = [];
+    const w = { location: { href }, history: { state: { a: 1 }, replaceState: (...args: unknown[]) => calls.push(args) } };
+    (globalThis as { window?: unknown }).window = w;
+    return calls;
+  };
+
+  it("replaces the URL without reloading, keeping history state", async () => {
+    const { cleanAddressBar } = await import("../src/index.js");
+    const calls = fakeWindow("https://example.com/post?id=1&utm_source=x#top");
+    expect(cleanAddressBar()).toBe(true);
+    expect(calls).toEqual([[{ a: 1 }, "", "https://example.com/post?id=1#top"]]);
+  });
+
+  it("leaves clean URLs alone", async () => {
+    const { cleanAddressBar } = await import("../src/index.js");
+    const calls = fakeWindow("https://example.com/post?id=1");
+    expect(cleanAddressBar()).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it("does nothing outside a browser", async () => {
+    const { cleanAddressBar } = await import("../src/index.js");
+    delete (globalThis as { window?: unknown }).window;
+    expect(cleanAddressBar()).toBe(false);
+  });
+});

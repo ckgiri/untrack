@@ -1,6 +1,6 @@
-import { siteRules, trackingParams, trackingPrefixes, type SiteRule } from "./params.js";
+import { listUpdated, siteRules, trackingParams, trackingPrefixes, type SiteRule } from "./params.js";
 
-export { siteRules, trackingParams, trackingPrefixes, type SiteRule };
+export { listUpdated, siteRules, trackingParams, trackingPrefixes, type SiteRule };
 
 declare const __VERSION__: string;
 /** Version of this package. */
@@ -57,7 +57,7 @@ function rulesFor(host: string, options: UntrackOptions): { test: Test; refPath:
     for (const rule of siteRules) {
       if (!rule.host.test(host)) continue;
       tests.push(matcher(rule.params, rule.prefixes));
-      if (options.affiliates && rule.affiliate) tests.push(matcher(rule.affiliate));
+      if (options.affiliates) tests.push(matcher(rule.affiliate ?? [], rule.affiliatePrefixes));
       refPath ||= rule.refPath === true;
     }
   }
@@ -150,4 +150,32 @@ export function untrackText(text: string, options: UntrackOptions = {}): string 
     if (url.includes("&amp;")) return untrack(url.replace(/&amp;/g, "&"), options).replace(/&/g, "&amp;") + end;
     return untrack(url, options) + end;
   });
+}
+
+interface BrowserWindow {
+  location: { href: string };
+  history: { state: unknown; replaceState(data: unknown, unused: string, url?: string): void };
+}
+
+/**
+ * Removes tracking parameters from the browser's address bar without reloading the page, so
+ * visitors who copy or share the link pass on a clean one. Returns `true` when it changed the URL.
+ *
+ * Call it after your analytics has read the page URL. Analytics scripts read `utm_*` when they
+ * record the page view, so call it after that:
+ *
+ * ```js
+ * window.addEventListener("load", () => cleanAddressBar());
+ * ```
+ *
+ * Does nothing outside a browser, so it is safe in server-side rendering.
+ */
+export function cleanAddressBar(options: UntrackOptions = {}): boolean {
+  const w = (globalThis as { window?: BrowserWindow }).window;
+  if (!w?.location || typeof w.history?.replaceState !== "function") return false;
+  const current = w.location.href;
+  const clean = untrack(current, options);
+  if (clean === current) return false;
+  w.history.replaceState(w.history.state, "", clean);
+  return true;
 }

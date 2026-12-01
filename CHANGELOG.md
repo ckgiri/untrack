@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- **300+ tracking parameters** (was 150+): Eloqua, Blueshift, Impact, CJ, Rakuten, Awin, ShareASale, Tradedoubler, Adjust, AppsFlyer, myTarget, Adobe, Yahoo, AT Internet and more.
+- **24 sites** (was 16): new rules for Threads, Temu, Shopee, Etsy, Target, IMDb, Quora, GitHub and Google Play, and more parameters for YouTube, Spotify, X, Instagram, Facebook, TikTok, Reddit, Substack, AliExpress and Flipkart.
+- **`cleanAddressBar()`** removes tracking from the browser's address bar without a reload, so visitors share clean links.
+- **`npx untrack --clipboard`** cleans the links on your clipboard in place, on Windows, macOS and Linux.
+- `listUpdated`: the date the lists were last reviewed.
+- The lists are checked every week against the AdGuard URL Tracking filter; new parameters open an issue for review.
+
 ## 1.0.0
 
 - First release.

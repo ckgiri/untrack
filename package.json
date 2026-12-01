@@ -1,7 +1,7 @@
 {
   "name": "untrack",
-  "version": "1.0.0",
-  "description": "Remove tracking parameters from URLs: utm_*, fbclid, gclid and 150+ more, with site rules for YouTube, Amazon, X, LinkedIn, Flipkart and 11 other sites. Keeps everything else exactly as it was. Zero dependencies.",
+  "version": "1.1.0",
+  "description": "Remove tracking parameters from URLs: utm_*, fbclid, gclid and 300+ more, with site rules for YouTube, Instagram, TikTok, Amazon, Flipkart and 19 other sites. Keeps everything else exactly as it was. Clean the clipboard or your site's address bar. Zero dependencies.",
   "keywords": [
     "url",
     "tracking",
@@ -60,7 +60,8 @@
     "build": "tsup",
     "test": "tsup --silent && vitest run",
     "typecheck": "tsc -p .",
-    "prepublishOnly": "npm run typecheck && npm test"
+    "prepublishOnly": "npm run typecheck && npm test",
+    "check-sources": "tsup --silent && node scripts/check-sources.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

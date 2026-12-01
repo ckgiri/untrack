@@ -34,7 +34,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "untrack": "./dist/cli.js"
+    "untrack": "dist/cli.js"
   },
   "exports": {
     ".": {
@@ -57,11 +57,12 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "tsup",
-    "test": "tsup --silent && vitest run",
+    "build": "npm run clean && tsup",
+    "test": "npm run clean && tsup --silent && vitest run",
     "typecheck": "tsc -p .",
     "prepublishOnly": "npm run typecheck && npm test",
-    "check-sources": "tsup --silent && node scripts/check-sources.mjs"
+    "check-sources": "tsup --silent && node scripts/check-sources.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

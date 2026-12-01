@@ -4,7 +4,9 @@ import { defineConfig } from "tsup";
 const { version } = JSON.parse(readFileSync("./package.json", "utf8")) as { version: string };
 const shared = { target: "node18", define: { __VERSION__: JSON.stringify(version) } } as const;
 
+// The two builds run in parallel, so neither cleans dist (that could delete the other's output).
+// package.json scripts clear dist once before building.
 export default defineConfig([
-  { ...shared, entry: { index: "src/index.ts" }, format: ["esm", "cjs"], dts: true, clean: true },
+  { ...shared, entry: { index: "src/index.ts" }, format: ["esm", "cjs"], dts: true },
   { ...shared, entry: { cli: "src/cli.ts" }, format: ["esm"] },
 ]);

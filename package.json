@@ -1,0 +1,30 @@
+{
+  "name": "untrack",
+  "version": "0.0.0",
+  "description": "Remove tracking parameters like utm_source, fbclid and gclid from URLs (placeholder - in development)",
+  "keywords": [
+    "url",
+    "tracking",
+    "utm",
+    "fbclid",
+    "gclid",
+    "privacy",
+    "clean-url",
+    "query-string"
+  ],
+  "homepage": "https://github.com/ckgiri/untrack#readme",
+  "bugs": {
+    "url": "https://github.com/ckgiri/untrack/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckgiri/untrack.git"
+  },
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "author": "CK Giri <ckgdev@gmail.com>",
+  "license": "MIT"
+}

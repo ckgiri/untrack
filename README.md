@@ -1,5 +1,12 @@
 # untrack
 
+<p>
+  <a href="https://www.npmjs.com/package/untrack"><img src="https://img.shields.io/npm/v/untrack" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/untrack"><img src="https://img.shields.io/npm/dm/untrack" alt="npm downloads per month"></a>
+  <a href="https://bundlephobia.com/package/untrack"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="zero dependencies"></a>
+  <a href="https://github.com/ckgiri/untrack/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/untrack" alt="MIT license"></a>
+</p>
+
 **Remove tracking parameters from URLs.**
 
 `utm_source`, `fbclid`, `gclid` and 150+ more, plus site rules for YouTube, Amazon, X, LinkedIn, Flipkart and 11 other sites. Everything else stays exactly as it was: the other parameters, their order and encoding, and the `#fragment`.
